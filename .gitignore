@@ -1,0 +1,10 @@
+bin/
+obj/
+node_modules/
+dist/
+*.db*
+.env*
+.DS_Store
+test-results/
+.terraform/
+*.tfstate*
