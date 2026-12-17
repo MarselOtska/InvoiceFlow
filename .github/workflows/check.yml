@@ -1,0 +1,30 @@
+name: Review workflow
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.9.1
+      - run: make build
+      - name: Test a fresh ledger and both viewport sizes
+        run: |
+          dotnet run --project apps/api --no-build --urls http://127.0.0.1:5086 > "$RUNNER_TEMP/api.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5086/ -o /dev/null
+          make check
