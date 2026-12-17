@@ -10,6 +10,8 @@ A fictional printer bills €100 plus €19 VAT. The extraction says €179 with
 
 I designed the review interface and built the API around the evidence a reviewer needs. The original amount survives a correction. A stale browser cannot overwrite a decision. A repeated upload returns the existing case.
 
+![Reviewing the highlighted source and extracted total](docs/review.png)
+
 ## Run the server-backed version
 
 Use .NET 10 SDK, Node 24, pnpm 12.9.1, Python 3 and Chrome. From the repository root run

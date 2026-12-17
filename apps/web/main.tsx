@@ -91,8 +91,8 @@ function Landing() {
             <i>€60 mistake.</i>
           </h1>
           <p>
-            A scanner read €119 as €179. See why InvoiceFlow stopped the payment
-            and what it takes to clear it.
+            A scanner read €119 as €179. Find the error, correct the invoice and
+            prove it only posts once.
           </p>
           <a className="primary" href={demo}>
             Try the demo <span>→</span>
@@ -101,15 +101,26 @@ function Landing() {
         </div>
         <Art />
       </section>
-      <section className="chapter">
+      <aside className="credit">
+        <a href="https://github.com/MarselOtska">
+          Designed &amp; engineered by <b>Marsel Otska ↗</b>
+        </a>
+        <span>
+          React &nbsp; / &nbsp; TypeScript &nbsp; / &nbsp; .NET 10 &nbsp; /
+          &nbsp; EF Core
+        </span>
+      </aside>
+      <section className="chapter review">
         <div className="label">01 &nbsp; / &nbsp; The review</div>
-        <h2>One invoice, three decisions.</h2>
+        <h2>
+          From scan to <i>sign-off.</i>
+        </h2>
         <div className="steps">
           {[
             [
               "€179",
               "Flag the mismatch",
-              "The scan is 61% confident. The printed figures add up to €119.",
+              "The scanner reports 61% confidence. Its total is €60 higher than the sum of the line items.",
             ],
             [
               "€119",
@@ -121,9 +132,41 @@ function Landing() {
               "Approve once",
               "Send the same PDF again. The existing receipt comes back.",
             ],
-          ].map(([value, title, copy]) => (
+          ].map(([value, title, copy], index) => (
             <article key={title}>
-              <strong>{value}</strong>
+              <div className="proof">
+                <small>
+                  {["Scanner output", "Source document", "Mock ERP"][index]}
+                </small>
+                <strong>{value}</strong>
+                <svg
+                  viewBox="0 0 100 76"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinejoin="round"
+                >
+                  {index === 0 ? (
+                    <>
+                      <path d="M12 24V10H28M12 52V66H28M72 10H88V24M72 66H88V52M25 25H75M25 51H75" />
+                      <path strokeWidth="6" stroke="#174bc4" d="M4 38H96" />
+                    </>
+                  ) : index === 1 ? (
+                    <>
+                      <path d="M23 6H68L80 18V70H23ZM68 6V18H80M32 28H68M32 37H56" />
+                      <path stroke="#ffda71" strokeWidth="14" d="M31 53H86" />
+                      <path d="M34 53H74" />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="50" cy="38" r="32" />
+                      <circle cx="50" cy="38" r="27" strokeDasharray="2 3" />
+                      <path strokeWidth="5" d="M34 38L45 49L67 26" />
+                    </>
+                  )}
+                </svg>
+              </div>
               <h3>{title}</h3>
               <p>{copy}</p>
             </article>
@@ -132,27 +175,46 @@ function Landing() {
       </section>
       <section className="chapter" id="architecture">
         <div className="label">02 &nbsp; / &nbsp; Architecture</div>
-        <h2>What happens after approval?</h2>
-        <p>
-          I built InvoiceFlow around a question every reviewer should be able to
-          answer. If I send this twice, will it post twice?
-        </p>
-        {["Intake • SHA-256", "Review • .NET 10", "Delivery • EF Core"].map(
-          (x, i) => (
-            <details key={x} open={i === 2}>
-              <summary>{x}</summary>
-              <p>
-                {
-                  [
-                    "The API accepts one known sample. A unique workspace and document hash pair identifies repeat submissions.",
-                    "A version check stops stale decisions. Corrections sit alongside the original extraction so a reviewer can trace the change.",
-                    "Approval and a pending delivery commit together. A background worker records the mock receipt and marks the invoice posted in one transaction. A unique business key guards against duplicate delivery.",
-                  ][i]
-                }
-              </p>
-            </details>
-          ),
-        )}
+        <div className="cutaway">
+          <div>
+            <h2>
+              Two uploads.
+              <br />
+              <i>One receipt.</i>
+            </h2>
+            <p>
+              I built the API so a reviewer can safely retry a submission.
+              Follow the invoice through each checkpoint.
+            </p>
+            <a
+              className="source"
+              href={repo + "/blob/main/docs/architecture.md"}
+            >
+              View the system diagram ↗
+            </a>
+          </div>
+          <div>
+            {["Intake • SHA-256", "Review • .NET 10", "Delivery • EF Core"].map(
+              (x, i) => (
+                <details key={x} open={i === 2}>
+                  <summary>
+                    <small>0{i + 1}</small>
+                    {x}
+                  </summary>
+                  <p>
+                    {
+                      [
+                        "The API accepts one known sample. A unique workspace and document hash pair identifies repeat submissions.",
+                        "A version check stops stale decisions. Corrections sit alongside the original extraction so a reviewer can trace the change.",
+                        "Approval and a pending delivery commit together. A background worker records the mock receipt and marks the invoice posted in one transaction. A unique business key guards against duplicate delivery.",
+                      ][i]
+                    }
+                  </p>
+                </details>
+              ),
+            )}
+          </div>
+        </div>
         <p className="note">
           GitHub Pages simulates this flow in your tab. The repository includes
           the runnable API and database.
@@ -164,7 +226,7 @@ function Landing() {
           <h2>Marsel Otska</h2>
         </div>
         <a className="primary" href="https://github.com/MarselOtska">
-          Explore my work ↗
+          View my GitHub ↗
         </a>
       </footer>
     </>
@@ -236,7 +298,23 @@ function Workspace() {
           Reset demo
         </button>
       </div>
-      <h2>Review INV-042</h2>
+      <div className="casehead">
+        <h2>
+          Review <i>INV-042</i>
+        </h2>
+        <ol aria-label="Review progress">
+          {["Review", "Decision", "Receipt"].map((step, i) => (
+            <li
+              key={step}
+              aria-current={
+                (edit ? 0 : approve ? 1 : 2) === i ? "step" : undefined
+              }
+            >
+              {i + 1} {i === 2 && a?.state === "Rejected" ? "Rejected" : step}
+            </li>
+          ))}
+        </ol>
+      </div>
       <button className="switch" onClick={() => toggle(!doc)}>
         {doc ? "Back to fields" : "View document"}
       </button>
@@ -276,13 +354,27 @@ function Workspace() {
                             ? "Waiting for receipt…"
                             : "Invoice rejected."}
                   </h3>
-                  <p>
-                    Net €{a.source.net} + VAT €{a.source.vat} ={" "}
-                    <b>€{a.source.due}</b>
-                    <br />
-                    Extracted €{a.source.raw} at{" "}
-                    {Math.round(a.source.confidence * 100)}% confidence
-                  </p>
+                  <dl>
+                    <div>
+                      <dt>Net + VAT</dt>
+                      <dd>
+                        €{a.source.net} + €{a.source.vat}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Printed total</dt>
+                      <dd>€{a.source.due}.00</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        Scanner · {Math.round(a.source.confidence * 100)}%
+                        confidence
+                      </dt>
+                      <dd>
+                        <mark>€{a.source.raw}.00</mark>
+                      </dd>
+                    </div>
+                  </dl>
                   {(edit || approve) && (
                     <form
                       onSubmit={(e) => {
