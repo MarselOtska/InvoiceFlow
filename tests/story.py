@@ -11,6 +11,7 @@ def session():
    headers={'Content-Type':'application/json'}
   try:r=client.open(u.Request('http://127.0.0.1:5086/api/v1/invoices'+path,data,headers,method=method))
   except e.HTTPError as ex:r=ex
+  if status is None:return r.code
   assert r.code==status,(r.code,r.read())
   return json.load(r)
  return call
@@ -24,7 +25,16 @@ call(i+'/decisions',approve,400)
 call(i+'/fields',dict(version=1,total=119),method='PATCH')
 call(i+'/decisions',approve,409)
 approve['version']=2
-call(i+'/decisions',approve)
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+start=Barrier(2)
+def race(_):
+ start.wait(timeout=5)
+ return call(i+'/decisions',approve,None)
+with ThreadPoolExecutor(max_workers=2) as pool:
+ codes=sorted(pool.map(race,range(2)))
+ assert codes==[200,409],codes
+print('PASS: competing approvals returned 200 and 409')
 import time
 for _ in range(50):
  if call(i)['state']=='Posted':break

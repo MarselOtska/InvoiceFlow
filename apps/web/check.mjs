@@ -8,6 +8,14 @@ try {
     page.on("pageerror", console.error);
     await page.goto(process.argv[2] || "http://127.0.0.1:5086/");
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => a.timeline === document.timeline)
+          .map((a) => a.finished),
+      ),
+    );
     await page.screenshot({ path: "/tmp/invoice" + width + ".png" });
     await page.getByText("Try the demo", { exact: false }).click();
     await page.getByLabel("Total due (€)").fill("119");

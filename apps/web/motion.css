@@ -1,0 +1,262 @@
+.engraving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.art .paper {
+  transform: perspective(1100px) translateY(var(--lift, 0)) rotate(-7deg)
+    rotateY(var(--tilt, 0deg));
+  transition: transform 0.22s ease-out;
+}
+.sequence {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 8%;
+  align-items: start;
+  margin-top: 64px;
+}
+.scene {
+  position: sticky;
+  top: 14vh;
+  height: min(72vh, 620px);
+  background: #e5edfc;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  overflow: hidden;
+  container-type: size;
+  background-image: radial-gradient(#174bc433 0.8px, transparent 1px);
+  background-size: 16px 16px;
+}
+.folio {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  font: 12px monospace;
+  color: #174bc4;
+}
+.leaf {
+  position: absolute;
+  width: min(60cqw, 63cqh);
+  aspect-ratio: 5/6;
+  box-shadow: 0 12px 30px #132a4726;
+  transform-origin: left center;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 0.55s;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4cqh;
+  padding: 6cqh;
+  background: #fffefa;
+  font-size: 2.6cqmin;
+}
+.leaf small {
+  font-size: 1.9cqmin;
+}
+.leaf b {
+  font: 500 12cqmin/1 Source;
+  letter-spacing: -0.07em;
+}
+.leaf mark {
+  padding: 0 0.04em;
+}
+.meter {
+  height: 1.2cqh;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    #ffdf80 61%,
+    #ffffff44 61% 89%,
+    white 89% 90%,
+    #ffffff44 90%
+  );
+}
+.reading {
+  background: #174bc4;
+  color: #fffefa;
+  transform: rotate(-5deg);
+}
+.original {
+  padding: 0;
+  transform: rotate(3deg);
+}
+.original img {
+  width: 100%;
+}
+.original span {
+  position: absolute;
+  inset: 65% 5% 28% 64%;
+  border: 2px solid #b26d02;
+  background: #ffcd4540;
+}
+.result {
+  transform: rotate(10deg);
+}
+.result b {
+  font-size: 10cqmin;
+}
+.result .barcode {
+  height: 5cqh;
+  width: 100%;
+  margin: 0;
+}
+.seal {
+  color: #126451;
+  border: 4px double;
+  border-radius: 50%;
+  font-size: 6cqmin;
+  width: 10cqmin;
+  text-align: center;
+  line-height: 10cqmin;
+}
+.scene:not([data-page="0"]) .reading,
+.scene[data-page="2"] .original {
+  transform: translateX(-22%) rotateY(-135deg);
+  opacity: 0;
+}
+.scene[data-page="1"] .original,
+.scene[data-page="2"] .result {
+  transform: rotate(0deg);
+}
+.sequence .steps {
+  display: block;
+}
+.sequence article {
+  margin: 0;
+  min-height: 54vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.sequence article:last-child {
+  min-height: 62vh;
+}
+.sequence .proof {
+  width: 100%;
+}
+.sequence article .primary {
+  margin-top: 24px;
+}
+.sequence article[data-active="true"] .proof {
+  border-top-color: #174bc4;
+}
+.evidence {
+  padding: 100px 0;
+}
+.evidence h2 {
+  max-width: 18ch;
+}
+.evidence i,
+.links small,
+.links span {
+  color: #174bc4;
+}
+.links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 5%;
+  margin-top: 48px;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #cbd2d9;
+  padding: 24px 0;
+  font-weight: 600;
+  font-size: 20px;
+}
+.links span {
+  margin-left: auto;
+  transition: transform 0.22s;
+}
+.links a:hover span {
+  transform: translate(3px, -3px);
+}
+footer p {
+  font-size: 17px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1,
+  .hero p,
+  .hero .primary,
+  .hero .art {
+    animation: arrive 0.65s cubic-bezier(0.16, 0.75, 0.3, 1) backwards;
+  }
+  .hero p {
+    animation-delay: 80ms;
+  }
+  .hero .primary {
+    animation-delay: 120ms;
+  }
+  .hero .art {
+    animation-delay: 100ms;
+  }
+  .workspace {
+    animation: arrive 0.32s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(16px);
+      opacity: 0.2;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .links a,
+    .cutaway > div,
+    .review > h2 {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@media (max-width: 768px), (max-height: 540px) {
+  .sequence,
+  .links {
+    display: block;
+  }
+  .scene {
+    display: none;
+  }
+  .sequence article,
+  .sequence article:last-child {
+    min-height: 0;
+    margin-top: 36px;
+  }
+  .sequence {
+    margin-top: 0;
+  }
+  .evidence {
+    padding: 56px 0;
+  }
+  .links a {
+    font-size: 17px;
+    gap: 12px;
+  }
+  .links {
+    margin-top: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art .paper,
+  .leaf,
+  .links span {
+    transition: none;
+  }
+  .engraving {
+    display: none;
+  }
+}

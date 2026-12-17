@@ -1,3 +1,6 @@
+import { SecurityPrint } from "./SecurityPrint";
+import { ReviewStory } from "./ReviewStory";
+import "./motion.css";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { type Case, hosted, upload, change, reset, read } from "./flow";
@@ -43,6 +46,7 @@ function Art() {
       aria-label="Compare extracted and printed total"
       aria-pressed={checked}
     >
+      <SecurityPrint />
       <span className="axis">
         +<i>FIG. 01 &nbsp; / &nbsp; SOURCE CHECK</i>+
       </span>
@@ -110,69 +114,7 @@ function Landing() {
           &nbsp; EF Core
         </span>
       </aside>
-      <section className="chapter review">
-        <div className="label">01 &nbsp; / &nbsp; The review</div>
-        <h2>
-          From scan to <i>sign-off.</i>
-        </h2>
-        <div className="steps">
-          {[
-            [
-              "€179",
-              "Flag the mismatch",
-              "The scanner reports 61% confidence. Its total is €60 higher than the sum of the line items.",
-            ],
-            [
-              "€119",
-              "Verify the source",
-              "Compare the highlighted amount with the original. Save a correction and a reason.",
-            ],
-            [
-              "1 receipt",
-              "Approve once",
-              "Send the same PDF again. The existing receipt comes back.",
-            ],
-          ].map(([value, title, copy], index) => (
-            <article key={title}>
-              <div className="proof">
-                <small>
-                  {["Scanner output", "Source document", "Mock ERP"][index]}
-                </small>
-                <strong>{value}</strong>
-                <svg
-                  viewBox="0 0 100 76"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinejoin="round"
-                >
-                  {index === 0 ? (
-                    <>
-                      <path d="M12 24V10H28M12 52V66H28M72 10H88V24M72 66H88V52M25 25H75M25 51H75" />
-                      <path strokeWidth="6" stroke="#174bc4" d="M4 38H96" />
-                    </>
-                  ) : index === 1 ? (
-                    <>
-                      <path d="M23 6H68L80 18V70H23ZM68 6V18H80M32 28H68M32 37H56" />
-                      <path stroke="#ffda71" strokeWidth="14" d="M31 53H86" />
-                      <path d="M34 53H74" />
-                    </>
-                  ) : (
-                    <>
-                      <circle cx="50" cy="38" r="32" />
-                      <circle cx="50" cy="38" r="27" strokeDasharray="2 3" />
-                      <path strokeWidth="5" d="M34 38L45 49L67 26" />
-                    </>
-                  )}
-                </svg>
-              </div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <ReviewStory />
       <section className="chapter" id="architecture">
         <div className="label">02 &nbsp; / &nbsp; Architecture</div>
         <div className="cutaway">
@@ -220,10 +162,38 @@ function Landing() {
           the runnable API and database.
         </p>
       </section>
+      <section className="evidence">
+        <div className="label">03 &nbsp; / &nbsp; Engineering evidence</div>
+        <h2>
+          What if two people <i>click approve?</i>
+        </h2>
+        <p>
+          One decision wins. The second reviewer sees a conflict and can reload
+          the latest record. You can inspect how I handle that race in the code.
+        </p>
+        <div className="links">
+          {[
+            ["01", "Read the decision rules", "blob/main/core/Review.cs"],
+            ["02", "Trace the database write", "blob/main/apps/api/Program.cs"],
+            ["03", "Inspect the replay test", "blob/main/tests/story.py"],
+            ["04", "See the build results", "actions/workflows/check.yml"],
+          ].map(([n, label, path]) => (
+            <a key={n} href={repo + "/" + path}>
+              <small>{n}</small>
+              {label}
+              <span>↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
       <footer>
         <div>
           <div className="label">Designed & built by</div>
           <h2>Marsel Otska</h2>
+          <p>
+            I build software that shows people where a number came from and what
+            happens when they change it.
+          </p>
         </div>
         <a className="primary" href="https://github.com/MarselOtska">
           View my GitHub ↗

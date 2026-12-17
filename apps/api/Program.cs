@@ -83,8 +83,24 @@ foreach (var edit in new[] { true, false })
         var log = JsonSerializer.Deserialize<List<Evidence>>(a.History)!;
         log.Add(new("Demo reviewer", new DateTime(2026, 5, 14, 9, a.Version, 0, DateTimeKind.Utc), before, a.State, edit ? "Verified total" : input.Reason!, c.TraceIdentifier));
         a.History = JsonSerializer.Serialize(log);
-        if (a.State == "Queued") db.Add(new Delivery { Id = id, Key = $"{a.Workspace}:folio:{source.Number}:EUR" });
-        try { await db.SaveChangesAsync(); } catch (DbUpdateConcurrencyException) { return Error(c, 409, "Refresh to see the latest decision"); }
+        // Win the version check before attempting the unique delivery insert.
+        // Both writes still commit together, including the review history.
+        await using var tx = await db.Database.BeginTransactionAsync(c.RequestAborted);
+        try
+        {
+            await db.SaveChangesAsync(c.RequestAborted);
+            if (a.State == "Queued")
+            {
+                db.Add(new Delivery { Id = id, Key = $"{a.Workspace}:folio:{source.Number}:EUR" });
+                await db.SaveChangesAsync(c.RequestAborted);
+            }
+            await tx.CommitAsync(c.RequestAborted);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await tx.RollbackAsync();
+            return Error(c, 409, "Refresh to see the latest decision");
+        }
         return await View(db, a);
     });
 app.Run();

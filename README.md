@@ -29,3 +29,11 @@ SQLite is the default. To use an empty SQL Server Developer database, set `Conne
 GitHub Pages runs a browser-only simulation with per-tab storage. The local API uses ASP.NET Core, EF Core, a transactional outbox and a hosted dispatcher. Both paths use synthetic extraction data and a mock ERP. No real files, payment systems or cloud credentials are needed. Azure ingestion is a proposed extension. Only the SQLite path has been exercised locally.
 
 The [HTTP scenario](tests/story.py) and [browser test](apps/web/check.mjs) cover the receipt replay. The project is a portfolio demonstration and accepts only the bundled PDF.
+
+## Explore the implementation
+
+- [Download the preview](https://github.com/MarselOtska/InvoiceFlow/releases/latest) and follow the [three-minute walkthrough](docs/quickstart.md).
+- [Design system](DESIGN.md) covers typography, responsive behavior and optional GPU rendering.
+- [Decision rules](core/Review.cs) and [transaction boundary](apps/api/Program.cs) show how approval reaches the mock dispatcher.
+- [Workflow checks](https://github.com/MarselOtska/InvoiceFlow/actions/workflows/check.yml) exercise competing approvals, receipt replay and the scroll story.
+- Run `scripts/package.sh` from a source checkout to build the framework-dependent preview and SHA-256 checksum. The package requires the ASP.NET Core 10 runtime.

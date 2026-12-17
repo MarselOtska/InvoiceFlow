@@ -8,3 +8,6 @@ dist/
 test-results/
 .terraform/
 *.tfstate*
+
+/InvoiceFlow-preview.zip
+/SHA256SUMS

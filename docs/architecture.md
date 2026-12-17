@@ -38,3 +38,20 @@ A stale version returns 409. Reload before deciding again. A missing or foreign 
 ## Cloud extension under consideration
 
 Private Blob Storage would emit Event Grid notifications to Service Bus. An isolated Function would deduplicate message IDs and run Document Intelligence prebuilt-invoice against synthetic PDFs. Store fields and polygons in Azure SQL. Carry a correlation ID into Application Insights without forwarding document contents. This deployment and its operational controls remain unimplemented.
+
+## Competing approvals
+
+EF can schedule a delivery insert before the invoice update when both are submitted in one SaveChanges call. In a simultaneous approval test the loser then hit the unique delivery constraint before the version check. The handler now starts an explicit transaction, saves the versioned decision first, then inserts the delivery and commits. If the second write fails, disposal rolls back the first write. A stale writer receives HTTP 409.
+
+Run `python3 tests/story.py` against the local server. A barrier starts two requests with one visitor cookie and the same version. The test requires one 200, one 409, a posted receipt and the same receipt on replay. This checks the SQLite adapter. Validate SQL Server independently before relying on its isolation and failure behavior.
+
+## Operating the preview
+
+| Symptom | Evidence | Recovery |
+| --- | --- | --- |
+| Queued persists | Inspect dispatcher warnings and database availability | Restore access and restart the API with the same database. Look up the receipt before resubmitting. |
+| Stale decision | HTTP 409 and request ID | Reload the case and inspect its history. |
+| Missing invoice | HTTP 404, different visitor or expired session | Start again with the sample. |
+| No decorative movement | Reduced motion, compact viewport or missing WebGL 2 | All instructions remain available as text. |
+
+Before a production pilot, add authenticated workspace membership, migrations, retention rules, bounded retry and dead-letter handling, provider reconciliation and trace propagation. Exercise those changes against the intended SQL Server and cloud environment.
