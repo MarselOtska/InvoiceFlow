@@ -1,3 +1,4 @@
+import { Receipt } from "./Receipt";
 import { SecurityPrint } from "./SecurityPrint";
 import { ReviewStory } from "./ReviewStory";
 import "./motion.css";
@@ -208,7 +209,7 @@ function Workspace() {
     [reason, explain] = useState("Verified against source PDF"),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
-    [again, replayed] = useState(false),
+    [previous, replayed] = useState<string | null>(null),
     [doc, toggle] = useState(false);
   async function run(fn: () => Promise<Case>, repeat = false) {
     wait(true);
@@ -217,7 +218,7 @@ function Workspace() {
       const result = await fn();
       set(result);
       amount(String(result.corrected ?? result.source.raw));
-      replayed(repeat && !!result.receipt);
+      replayed(repeat ? (previous ?? a?.receipt ?? null) : null);
     } catch (e) {
       fail(e instanceof Error ? e.message : "Could not connect. Retry.");
     } finally {
@@ -261,6 +262,7 @@ function Workspace() {
         <button
           disabled={busy}
           onClick={() => {
+            toggle(false);
             explain("Verified against source PDF");
             void run(reset);
           }}
@@ -324,6 +326,17 @@ function Workspace() {
                             ? "Waiting for receipt…"
                             : "Invoice rejected."}
                   </h3>
+                  {edit && (
+                    <div className="source-crop">
+                      <small>Source detail · Page 1</small>
+                      <div>
+                        <img
+                          src="./invoice.png"
+                          alt="Printed total due EUR 119.00"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <dl>
                     <div>
                       <dt>Net + VAT</dt>
@@ -404,14 +417,7 @@ function Workspace() {
                   )}
                   {posted && (
                     <>
-                      <b>
-                        {a.postings} posting · Receipt {a.receipt?.slice(0, 8)}
-                      </b>
-                      <p>
-                        {again
-                          ? "Duplicate detected. The original receipt was reused."
-                          : "Try sending the same document again."}
-                      </p>
+                      <Receipt invoice={a} previous={previous} />
                       <button
                         disabled={busy}
                         className="primary"
@@ -423,6 +429,12 @@ function Workspace() {
                   )}
                   <hr />
                   <small>Review history · v{a.version}</small>
+                  <p className="note">
+                    Extracted €{a.source.raw.toFixed(2)}
+                    {a.corrected !== null && (
+                      <> → verified €{a.corrected.toFixed(2)}</>
+                    )}
+                  </p>
                   {a.history.map((entry, i) => (
                     <p className="note" key={i}>
                       {entry.Before} → {entry.After} · {entry.Reason}

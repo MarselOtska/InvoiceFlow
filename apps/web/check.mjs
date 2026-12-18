@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -18,11 +19,27 @@ try {
     );
     await page.screenshot({ path: "/tmp/invoice" + width + ".png" });
     await page.getByText("Try the demo", { exact: false }).click();
+    if (width === 390) {
+      await page
+        .locator(".source-crop")
+        .screenshot({ path: "/tmp/ifcrop.png" });
+    }
     await page.getByLabel("Total due (€)").fill("119");
     await page.getByText("Save correction").click();
     await page.getByText("Approve invoice").click();
     await page.getByText("Resubmit PDF").click();
     await page.getByText(/Duplicate detected/).waitFor();
+    const pending = page.waitForEvent("download");
+    await page.getByText("Download review record").click();
+    const download = await pending;
+    const record = JSON.parse(await readFile(await download.path(), "utf8"));
+    assert.equal(record.receipt, record.previousReceipt);
+    assert.equal(record.sameReceipt, true);
+    assert.equal(record.postings, 1);
+    assert.equal(record.corrected, 119);
+    await page
+      .locator(".receipt")
+      .screenshot({ path: "/tmp/ifreceipt" + width + ".png" });
     await page.reload();
     await page.getByText(/1 posting/).waitFor();
     assert(

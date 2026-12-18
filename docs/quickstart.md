@@ -25,3 +25,7 @@ Open http://127.0.0.1:5086/ in a modern browser. Keep the two sibling directorie
 ## Boundaries
 
 Keep the sample bound to localhost. The visitor cookie provides demo isolation only. Real reviewer identities, production retention, external ERP delivery, live OCR and Azure hosting are outside this preview. A receipt records an internal mock posting, never a payment.
+
+## Verify the replay
+
+After resubmitting, compare the two short receipt IDs. Open **Full receipt details** to inspect both complete IDs. The demo reports a duplicate only if the full IDs match and the returned posting count is one. The comparison lasts until the page reloads. Download the JSON before refreshing to keep both IDs, the correction and decision history. The file includes the entered reason, so use fictional data only.

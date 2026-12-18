@@ -799,3 +799,98 @@ dd {
     margin-bottom: 36px;
   }
 }
+.source-crop {
+  display: none;
+}
+.receipt {
+  margin: 24px 0;
+}
+.slip {
+  padding: 24px;
+  background: #edf5ee;
+  border-top: 3px solid #166244;
+  color: #124831;
+}
+.slip strong {
+  display: block;
+  font: 500 44px/1.2 Source;
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+.slip details {
+  border: 0;
+  border-top: 1px dashed #7ba58d;
+  margin-top: 18px;
+}
+.slip summary {
+  padding: 12px 0 0;
+  font-size: 15px;
+  gap: 4px;
+}
+.slip details p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: inherit;
+}
+.slip code {
+  overflow-wrap: anywhere;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+.comparison small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.comparison code {
+  display: block;
+  font-size: 17px;
+  margin-top: 4px;
+}
+.receipt a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 15px;
+}
+.receipt p {
+  font-size: 16px;
+}
+.receipt [role="status"] {
+  color: #14563a;
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .source-crop {
+    display: block;
+    background: #e5edfc;
+    padding: 12px;
+    color: var(--ink);
+  }
+  .source-crop div {
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 6.5;
+  }
+  .source-crop img {
+    position: absolute;
+    width: 100%;
+    top: 0;
+    transform: translateY(-61.8%);
+  }
+  .source-crop div:after {
+    content: "";
+    position: absolute;
+    inset: 23% 5% 21% 64%;
+    border: 2px solid #995a00;
+    background: #ffcd453d;
+  }
+  .slip {
+    padding: 18px;
+  }
+}
